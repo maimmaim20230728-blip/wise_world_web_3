@@ -23,6 +23,7 @@
     --shadow:0 8px 24px rgba(31,45,51,.10);
     --shadow-sm:0 3px 10px rgba(31,45,51,.08);
     --r:18px;
+    --fs:1;   /* 文字の大きさ(ふつう1 / おおきい1.25 / もっと1.5)。問題・こたえ・かいせつの文字に かける */
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
@@ -66,6 +67,7 @@
     place-items:center; backdrop-filter:blur(3px);}
   .corner-btns button:active{transform:scale(.92);}
   .corner-btns button::after{content:""; position:absolute; top:-3px; right:-3px; bottom:-3px; left:-3px; border-radius:50%;}
+  .corner-btns #font-btn{font-size:15px; font-weight:800; font-family:inherit; color:var(--ink-soft); letter-spacing:-.5px;}
   /* 中央上部のボタンと重ならないよう、クイズ/結果画面は上部に余白を確保 */
   #quiz, #result, #summary{padding-top:calc(70px + env(safe-area-inset-top));}
 
@@ -133,10 +135,10 @@
   .topic-tag{align-self:flex-start; background:var(--brand-soft); color:var(--brand-dark); font-weight:700; font-size:13px; padding:4px 12px; border-radius:999px; margin-bottom:10px;}
   .qillust{font-size:58px; text-align:center; line-height:1; margin:4px 0 12px; filter:drop-shadow(0 5px 8px rgba(31,45,51,.12)); animation:bob 2.6s ease-in-out infinite;}
   .question:focus{outline:none;}
-  .question{font-size:21px; font-weight:800; margin:0 0 18px; text-align:center; word-break:auto-phrase;}
+  .question{font-size:calc(21px*var(--fs)); font-weight:800; margin:0 0 18px; text-align:center; word-break:auto-phrase;}
   .choices{display:flex; flex-direction:column; gap:12px; margin-top:auto;}
   .choice{background:var(--card); color:var(--ink); text-align:left; border:2px solid var(--line); border-radius:14px;
-    padding:15px 16px 15px 52px; position:relative; font-size:17px; font-weight:700; box-shadow:var(--shadow-sm); transition:transform .08s;}
+    padding:15px 16px 15px 52px; position:relative; font-size:calc(17px*var(--fs)); font-weight:700; box-shadow:var(--shadow-sm); transition:transform .08s;}
   .choice:active{transform:scale(.99);}
   .choice .mark{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%;
     background:var(--brand-soft); color:var(--brand-dark); display:grid; place-items:center; font-size:14px; font-weight:800;}
@@ -158,8 +160,8 @@
   .verdict{font-size:30px; font-weight:800; margin:2px 0;}
   .verdict.ok{color:var(--correct);} .verdict.ng{color:var(--wrong);}
   .expl-wrap{position:relative; flex:1; margin:10px 0 12px; min-height:0;}
-  .expl{height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:18px 18px 22px; font-size:16.5px;}
-  .expl h3{margin:0 0 8px; font-size:16px; color:var(--brand-dark);}
+  .expl{height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:18px 18px 22px; font-size:calc(16.5px*var(--fs));}
+  .expl h3{margin:0 0 8px; font-size:calc(16px*var(--fs)); color:var(--brand-dark);}
   .scroll-cue{position:absolute; left:0; right:0; bottom:0; height:46px; background:linear-gradient(to top, var(--card), rgba(255,255,255,0));
     border-radius:0 0 var(--r) var(--r); pointer-events:none; display:grid; place-items:end center; padding-bottom:6px; color:var(--brand); font-size:20px; transition:opacity .25s;}
   .scroll-cue.hide{opacity:0;}
@@ -278,6 +280,63 @@
     opacity:0; pointer-events:none; transition:opacity .25s;}
   .toast.show{opacity:1;}
 
+  /* ============ おぼえたこと・きろくの ひっこし（2026-12-23）============ */
+  #learned{padding-top:calc(70px + env(safe-area-inset-top));}
+  #learn-home{width:44px; height:44px; min-width:44px;}
+  .learn-empty{text-align:center; font-weight:700; color:var(--ink-soft); margin:20px 8px;}
+  .learn-empty[hidden]{display:none;}
+  .learn-cat{display:flex; flex-direction:column; gap:8px;}
+  .learn-cat .cat-item{width:100%; min-height:56px;}
+  .learn-cat .cname{min-width:0; overflow-wrap:anywhere;}
+  .learn-cat .cnum{font-size:13px; color:var(--brand-dark); white-space:nowrap; unicode-bidi:isolate;}
+  .learn-q{width:100%; min-height:48px; text-align:start; padding:12px 14px; background:var(--card); color:var(--ink); border:2px solid var(--line);
+    border-radius:14px; cursor:pointer; font-family:inherit; font-weight:700; font-size:calc(15.5px*var(--fs,1)); line-height:1.7; overflow-wrap:anywhere;}
+  .learn-q[aria-expanded="true"]{border-color:var(--brand);}
+  .learn-a{background:var(--card); border-radius:14px; box-shadow:var(--shadow-sm); padding:14px 16px; font-size:calc(15.5px*var(--fs,1)); overflow-wrap:anywhere;}
+  .learn-a p{margin:8px 0 0;}
+  .learn-a .learn-lbl{margin:0; font-size:13px; font-weight:800; color:var(--brand-dark);}
+  .learn-a .learn-right{margin:2px 0 0; font-weight:800;}
+  html[lang="ja"] .learn-q{line-height:1.95;}
+  html[lang="ja"] .learn-a{line-height:2.05;}
+  .foot-link{display:block; margin:0 auto; min-height:44px; padding:0 14px; font-size:13px;}
+  .overlay.sheet-ov{z-index:42;}
+  .langbox.sheet{max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow-y:auto; padding:20px 16px;}
+  .sheet .btn{min-height:48px; font-size:16px; padding:12px 10px; overflow-wrap:anywhere;}
+  .sheet-p{margin:0 0 12px; font-size:14.5px; line-height:1.7; text-align:start;}
+  .sheet-lbl{display:block; margin:14px 0 6px; font-size:14px; font-weight:800; text-align:start;}
+  .sheet-text{display:block; width:100%; margin:0 0 8px; padding:8px; font-size:13px; font-family:monospace; color:var(--ink); background:var(--card);
+    border:2px solid var(--line); border-radius:10px; resize:vertical; word-break:break-all;}
+  .sheet-text[hidden]{display:none;}
+  .sheet-status{margin:6px 0 0; font-size:14px; font-weight:700; line-height:1.6;}
+  .sheet-status:empty{margin:0;}
+  .sheet .move-load, .sheet .sheet-close{background:var(--card); color:var(--brand-dark); border:2px solid var(--brand);}
+  .sheet .sheet-close{margin-top:14px;}
+  /* ============ くらい がめん（2026-12-23）。あかるい がめんは いままでどおり ============ */
+  html[data-theme="dark"]{color-scheme:dark; --bg1:#17141f; --bg2:#141221; --ink:#f0eef6; --ink-soft:#bdb7cc; --card:#221e2e; --line:#443d58; --brand:#6c43c4; --brand-dark:#c9b4f7; --brand-soft:#2f2649;
+    --correct:#3fca7c; --correct-soft:#143323; --wrong:#ff8a85; --wrong-soft:#3d1f1f;}
+  html[data-theme="dark"] .lvcard{background:var(--card);}
+  html[data-theme="dark"] .corner-btns button{background:rgba(34,42,50,.94);}
+  html[data-theme="dark"] .sun, html[data-theme="dark"] .cloud{opacity:.25;}
+  html[data-theme="dark"] .title .w1, html[data-theme="dark"] .lvcard .big, html[data-theme="dark"] .mini-exp .mini-lv, html[data-theme="dark"] .scroll-cue,
+  html[data-theme="dark"] .levelup .newlv, html[data-theme="dark"] .levelup.milestone h2, html[data-theme="dark"] .levelup.decade h2, html[data-theme="dark"] .sum-score{color:var(--brand-dark);}
+  html[data-theme="dark"] .levelup.decade .newlv{color:transparent;}
+  html[data-theme="dark"] .start-btn{background:var(--brand); color:#fff;}
+  html[data-theme="dark"] .btn-primary:active{background:var(--brand);}
+  html[data-theme="dark"] .choice.correct{color:#b4efcd;}
+  html[data-theme="dark"] .choice.wrong{color:#ffc4c1;}
+  html[data-theme="dark"] .choice.correct .mark, html[data-theme="dark"] .choice.wrong .mark{color:#0d1512;}
+  html[data-theme="dark"] .choice.dim{opacity:.7;}
+  html[data-theme="dark"] .btn.locked{background:#37434a; color:#d3dce0;}
+  html[data-theme="dark"] .reward-hint{color:#ffc766;}
+  html[data-theme="dark"] .lang-item, html[data-theme="dark"] .guide-lang select{background:var(--card);}
+  html[data-theme="dark"] .lang-item.current{background:var(--brand-soft);}
+  html[data-theme="dark"] .levelup.milestone, html[data-theme="dark"] .levelup.decade, html[data-theme="dark"] .levelup.finale{background:var(--card);}
+  html[data-theme="dark"] .toast{background:#eef3f4; color:#1f2d33;}
+  html[data-theme="dark"] .levelup.finale h2{background-image:linear-gradient(90deg,#ff8a85,#ffc766,#3fca7c,#7cc8ec,#c9a4f7,#ff8a85);}   /* にじ色の見出しも 暗い地で 読める明るさに */
+
+  /* 文字を大きくしても 長い単語が はみ出さないように */
+  .question, .choice, .expl{overflow-wrap:break-word; overflow-wrap:anywhere;}
+
   @media (prefers-reduced-motion: reduce){
     .mascot,.qillust,.title,.title .w1,.title .w2,.title .w3,.start-btn,.start-btn::after,.sun,.cloud,.bubbles span{animation:none !important;}
   }
@@ -300,6 +359,7 @@
 
   <div class="corner-btns">
     <button id="lang-btn" title="Language" aria-label="Language">🌐</button>
+    <button id="font-btn" title="Text size">Aa</button>
     <button id="mute-btn" title="Sound" aria-label="Sound">🔊</button>
   </div>
 
@@ -329,10 +389,13 @@
       <button class="start-btn" id="start-btn">▶</button>
       <button class="cat-btn" id="cat-btn">📚</button>
       <button class="cat-btn" id="rev-btn" hidden>🔁</button>
+      <button class="cat-btn" id="learn-btn" type="button">📖</button>
     </div>
 
     <div class="home-foot">
       <button class="linkbtn guide-link" id="guide-btn">?</button>
+      <button class="linkbtn foot-link" id="move-btn" type="button">📦</button>
+      <button class="linkbtn foot-link" id="theme-btn" type="button">🎨</button>
       <button class="linkbtn" id="reset-btn">reset</button>
       <p class="review-note" id="review-note"></p>
       <a class="credit" id="credit-link" href="https://soudansoyogi.com/" target="_blank" rel="noopener noreferrer"></a>
@@ -348,6 +411,18 @@
     </div>
     <h2 class="cats-title" id="cats-title"></h2>
     <div class="cat-list" id="cat-list"></div>
+  </section>
+
+  <!-- ============ LEARNED（おぼえたこと） ============ -->
+  <section id="learned" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="learn-home" type="button">✕</button>
+      <div class="spacer"></div>
+      <span class="lv-pill" id="learn-pill">LV.1</span>
+    </div>
+    <h2 class="cats-title" id="learn-title"></h2>
+    <p class="learn-empty" id="learn-empty" hidden></p>
+    <div class="cat-list" id="learn-list"></div>
   </section>
 
   <!-- ============ QUIZ ============ -->
@@ -416,6 +491,31 @@
     </div>
   </div>
 
+  <!-- ============ きろくの ひっこし ============ -->
+  <div class="overlay sheet-ov" id="move-overlay">
+    <div class="langbox sheet" role="dialog" aria-modal="true" aria-labelledby="move-title">
+      <h2 id="move-title"></h2>
+      <p class="sheet-p" id="move-help"></p>
+      <button class="btn btn-primary" id="move-copy" type="button"></button>
+      <p class="sheet-status" id="move-status" role="status"></p>
+      <textarea class="sheet-text" id="move-out" dir="ltr" rows="4" readonly hidden></textarea>
+      <label class="sheet-lbl" id="move-in-lbl" for="move-in"></label>
+      <textarea class="sheet-text" id="move-in" dir="ltr" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button class="btn move-load" id="move-load" type="button"></button>
+      <p class="sheet-status" id="move-msg" role="alert"></p>
+      <button class="btn sheet-close" id="move-close" type="button"></button>
+    </div>
+  </div>
+
+  <!-- ============ がめんの いろ ============ -->
+  <div class="overlay sheet-ov" id="theme-overlay">
+    <div class="langbox sheet" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+      <h2 id="theme-title"></h2>
+      <div class="lang-list" id="theme-list"></div>
+      <button class="btn sheet-close" id="theme-close" type="button"></button>
+    </div>
+  </div>
+
   <div class="sr-only" id="sr-live" aria-live="polite"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -444,7 +544,7 @@
   var QUESTIONS = [];
 
   // review=まちがえた もんだいの id（ひとまわり おわったときに まとめて入る）・revRem=その とき直しの のこり・roundMiss=いまの ひとまわりで まちがえた id（モードごと）
-  var state={ level:1, exp:0, remaining:[], answered:0, cat:null, catRem:{}, review:[], revRem:[], roundMiss:{}, roundStat:{} };
+  var state={ level:1, exp:0, remaining:[], answered:0, cat:null, catRem:{}, review:[], revRem:[], roundMiss:{}, roundStat:{}, seen:[] };
   var pendingRound=null, sumData=null;   // ひとまわり おわった画面に出す せいせき（正誤の個数だけ・この たんまつの なかだけ）
   var current=null, lockTimer=null, timerDone=false, lockRemaining=0;
   var answeredNow=false, toResultTimer=null, reviewMode=false;
@@ -452,7 +552,7 @@
   var currentScreen="home";
 
   var el=function(id){ return document.getElementById(id); };
-  var screens={ home:el("home"), cats:el("cats"), quiz:el("quiz"), result:el("result"), summary:el("summary") };
+  var screens={ home:el("home"), cats:el("cats"), quiz:el("quiz"), result:el("result"), learned:el("learned"), summary:el("summary") };
   var explEl=el("expl"), nextBtn=el("next-btn"), scrollCue=el("scroll-cue");
   // 日本語はふりがな(<ruby>)を含むのでHTMLとして描画。他言語はテキスト描画（安全）。
   function setRich(elm, str){ if(lang==="ja"){ elm.innerHTML=str||""; } else { elm.textContent=str||""; } }
@@ -483,6 +583,7 @@
         if(s.catRem&&typeof s.catRem==="object"&&!Array.isArray(s.catRem))state.catRem=s.catRem;
         if(Array.isArray(s.review))state.review=s.review; if(Array.isArray(s.revRem))state.revRem=s.revRem;
         if(s.roundMiss&&typeof s.roundMiss==="object"&&!Array.isArray(s.roundMiss))state.roundMiss=s.roundMiss;
+        if(Array.isArray(s.seen))state.seen=s.seen;   // こたえた ことの ある もんだい（おぼえたこと）
         if(s.roundStat&&typeof s.roundStat==="object"&&!Array.isArray(s.roundStat))state.roundStat=s.roundStat; }
     }catch(e){}
   }
@@ -570,6 +671,7 @@
     el("guide-btn").textContent=gtx("again");
     var gd=document.querySelector(".guide-ov");
     if(gd && gd._draw) gd._draw();   // はじめての あそびかた も いまの ページのまま訳し直す
+    applyExtraI18n();
     var lh=el("lock-hint"); if(!lh.hidden) lh.textContent=t("lockHint");
     if(currentScreen==="summary" && sumData) renderSummary();
     if(currentScreen==="result"){   // 解説の画面で言語を変えたとき、判定・ごほうび・つぎへボタンも訳し直す
@@ -597,7 +699,7 @@
   }
 
   /* ---- audio / screens ---- */
-  function bgmFor(name){ if(!WiseAudio || !WiseAudio.state().started) return; WiseAudio.startBGM((name==="home"||name==="cats")?"title":"play"); }
+  function bgmFor(name){ if(!WiseAudio || !WiseAudio.state().started) return; WiseAudio.startBGM((name==="home"||name==="cats"||name==="learned")?"title":"play"); }
   function show(name){ currentScreen=name; for(var k in screens){ screens[k].classList.toggle("active", k===name); } window.scrollTo(0,0); bgmFor(name); }
 
   /* ---- home ---- */
@@ -727,6 +829,7 @@
     // EXPは解答時に入れない（読了後に加算）
     pendingExp=correct?EXP_CORRECT:EXP_WRONG;
     state.answered+=1;
+    if(state.seen.indexOf(current.id)<0) state.seen.push(current.id);
     noteMiss(current.id, correct);
     save();
     srSay(correct?t("correct"):t("wrong"));
@@ -905,7 +1008,7 @@
   function resetProgress(){
     askBox(t("resetConfirm"), function(ok){
       if(!ok) return;
-      state={ level:1, exp:0, remaining:[], answered:0, cat:null, catRem:{}, review:[], revRem:[], roundMiss:{}, roundStat:{} }; pendingRound=null; save(); renderHome();
+      state={ level:1, exp:0, remaining:[], answered:0, cat:null, catRem:{}, review:[], revRem:[], roundMiss:{}, roundStat:{}, seen:Object.keys(seenIds()).map(Number) }; pendingRound=null; save(); renderHome();
     });
   }
 
@@ -921,7 +1024,7 @@
      ・Web版も同じ（戻るはブラウザのまま） */
   var GUIDE_KEY=STORAGE_KEY.replace(".save.v1", ".guide.v1");
   var APP_NAME=document.title||"Wise World";
-  var GUIDE_UI=["start","catMode","reset","nextReady","levelUpOk","correct","wrong","chooseLang"];
+  var GUIDE_UI=["learnBtn","moveBtn","themeBtn","start","catMode","reset","nextReady","levelUpOk","correct","wrong","chooseLang"];
   function guideDone(){ try{ return localStorage.getItem(GUIDE_KEY)==="1"; }catch(e){ return false; } }
   function gtx(key){
     var g=(I18N.ui[lang]||{}).guide, e=(I18N.ui.en||{}).guide;
@@ -1063,8 +1166,11 @@
     if(ask){ if(typeof ask._back==="function") ask._back(); return; }
     var gd=document.querySelector(".guide-ov");   // はじめての あそびかた: まえの ページ／1ページ目は 初回なら後ろに下げる・もういちど みる なら とじる
     if(gd){ if(typeof gd._back==="function") gd._back(); return; }
+    if(el("move-overlay").classList.contains("show")){ el("move-close").click(); return; }
+    if(el("theme-overlay").classList.contains("show")){ el("theme-close").click(); return; }
     if(el("lang-overlay").classList.contains("show")){ el("lang-close").click(); return; }
     if(el("levelup-overlay").classList.contains("show")){ el("lu-ok").click(); return; }
+    if(currentScreen==="learned"){ el("learn-home").click(); return; }
     if(currentScreen==="cats"){ el("cats-home").click(); return; }
     if(currentScreen==="summary"){ el("sum-home").click(); return; }
     if(currentScreen==="quiz" || currentScreen==="result"){
@@ -1083,6 +1189,180 @@
     try{ ap.addListener("backButton", function(){ onBack(); }); }catch(e){}
   }
   function refreshMuteIcon(){ el("mute-btn").textContent=WiseAudio && WiseAudio.isMuted() ? "🔇" : "🔊"; }
+
+  /* ---- おぼえたこと（こたえた ことの ある もんだいを 読み返す・2026-12-23）----
+     state.seen に こたえた id を ためる。まえの版からの 記録では、とき直し(review)と いまの ひとまわりの まちがい(roundMiss)も こたえた もんだいとして 見せる。
+     もんだいと かいせつは、ひらいた ぶんだけ 描く */
+  var openCats={}, openQs={};
+  function seenIds(){
+    var m={}, add=function(a){ if(Array.isArray(a)) a.forEach(function(id){ m[id]=true; }); };
+    add(state.seen); add(state.review);
+    Object.keys(state.roundMiss).forEach(function(k){ add(state.roundMiss[k]); });
+    return m;
+  }
+  function mkEl(tag, cls){ var e=document.createElement(tag); if(cls) e.className=cls; return e; }
+  function renderLearned(){
+    el("learn-pill").textContent="LV."+state.level;
+    var seen=seenIds(), box=el("learn-list"), total=0; box.innerHTML="";
+    CATS.forEach(function(c, i){
+      var all=QUESTIONS.filter(function(q){ return q.id>=c.from && q.id<=c.to; });
+      var qs=all.filter(function(q){ return seen[q.id]; });
+      if(!qs.length) return;
+      total+=qs.length;
+      var wrap=mkEl("div","learn-cat"), head=mkEl("button","cat-item"); head.type="button";
+      var em=mkEl("span","cemoji"); em.textContent=c.emoji; em.setAttribute("aria-hidden","true");
+      var nm=mkEl("span","cname"); nm.textContent=t(c.key);
+      var nu=mkEl("span","cnum"); nu.setAttribute("dir","ltr"); nu.textContent=qs.length+" / "+all.length;
+      head.appendChild(em); head.appendChild(nm); head.appendChild(nu); wrap.appendChild(head);
+      var list=null;
+      function draw(){
+        head.setAttribute("aria-expanded", openCats[i]?"true":"false");
+        if(list){ wrap.removeChild(list); list=null; }
+        if(!openCats[i]) return;
+        list=mkEl("div","learn-cat");
+        qs.forEach(function(q){ list.appendChild(learnItem(q)); });
+        wrap.appendChild(list);
+      }
+      head.addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); openCats[i]=!openCats[i]; draw(); });
+      draw(); box.appendChild(wrap);
+    });
+    var em2=el("learn-empty"); em2.hidden=total>0; em2.textContent=t("learnEmpty");
+  }
+  function learnItem(q){
+    var item=mkEl("div","learn-cat"), b=mkEl("button","learn-q"); b.type="button"; setRich(b, q.question); item.appendChild(b);
+    var ans=null;
+    function draw(){
+      b.setAttribute("aria-expanded", openQs[q.id]?"true":"false");
+      if(ans){ item.removeChild(ans); ans=null; }
+      if(!openQs[q.id]) return;
+      ans=mkEl("div","learn-a");
+      var l=mkEl("p","learn-lbl"); l.textContent="✅ "+t("learnAnswer"); ans.appendChild(l);
+      var r=mkEl("p","learn-right"); setRich(r, q.choices[q.answerIndex]); ans.appendChild(r);
+      if(q.summary){ var s=mkEl("p","learn-right"); setRich(s, q.summary); ans.appendChild(s); }
+      var x=mkEl("p",""); setRich(x, q.explanation); ans.appendChild(x);
+      item.appendChild(ans);
+    }
+    b.addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); openQs[q.id]=!openQs[q.id]; draw(); });
+    draw();
+    return item;
+  }
+
+  /* ---- きろくの ひっこし（もじで コピー → べつの たんまつで はりつける・2026-12-23）----
+     形: WW3-1-けんさの数字-中身(base64)。ちがう巻・とちゅうで きれた もじは 読まずに ことわる。何も かえない */
+  //<move-core>
+  var MOVE_HEAD="WW3";
+  function moveSum(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return ("0000000"+(h>>>0).toString(16)).slice(-8); }
+  function moveEncode(st){
+    var d={ level:st.level, exp:st.exp, answered:st.answered, remaining:st.remaining, catRem:st.catRem, review:st.review, revRem:st.revRem, roundMiss:st.roundMiss, seen:st.seen, roundStat:st.roundStat };
+    var b=btoa(JSON.stringify(d));
+    return MOVE_HEAD+"-1-"+moveSum(b)+"-"+b;
+  }
+  function isInt(v, min, max){ return typeof v==="number" && Math.floor(v)===v && v>=min && v<=max; }
+  function isObj(o){ return !!o && typeof o==="object" && !Array.isArray(o); }
+  function isIds(a){ return Array.isArray(a) && a.every(function(x){ return isInt(x,1,100000); }); }
+  function isIdMap(o){ return isObj(o) && Object.keys(o).every(function(k){ return o[k]===null || isIds(o[k]); }); }
+  // よめたら 新しい state、よめなければ null
+  function moveDecode(text){
+    var m=/^(WW[0-9])-1-([0-9a-f]{8})-([A-Za-z0-9+\/]+={0,2})$/.exec(String(text||"").replace(/[\s\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]+/g,""));
+    if(!m || m[1]!==MOVE_HEAD || moveSum(m[3])!==m[2]) return null;
+    var d; try{ d=JSON.parse(atob(m[3])); }catch(e){ return null; }
+    if(!isObj(d) || !isInt(d.level,1,99) || !isInt(d.exp,0,100) || !isInt(d.answered,0,1e9)) return null;
+    if(!isIds(d.remaining) || !isIds(d.review) || !isIds(d.revRem) || !isIds(d.seen)) return null;
+    if(!isIdMap(d.catRem) || !isIdMap(d.roundMiss)) return null;
+    var st={ level:d.level, exp:d.exp, remaining:d.remaining, answered:d.answered, cat:null, catRem:d.catRem, review:d.review, revRem:d.revRem, roundMiss:d.roundMiss, seen:d.seen };
+    var rs=d.roundStat;
+    if(!isObj(rs) || !Object.keys(rs).every(function(k){ var r=rs[k]; return isObj(r) && isInt(r.ok,0,1e6) && isInt(r.n,0,1e6) && isObj(r.c) &&
+      Object.keys(r.c).every(function(c){ return Array.isArray(r.c[c]) && isInt(r.c[c][0],0,1e6) && isInt(r.c[c][1],0,1e6); }); })) return null;
+    st.roundStat=rs;
+    return st;
+  }
+  //</move-core>
+  function openMove(){
+    el("move-out").value=""; el("move-out").hidden=true; el("move-in").value="";
+    el("move-status").textContent=""; el("move-msg").textContent="";
+    el("move-overlay").classList.add("show");
+    try{ el("move-copy").focus({ preventScroll:true }); }catch(e){}
+  }
+  function copyRecord(){
+    var text=moveEncode(state), out=el("move-out"), stat=el("move-status");
+    out.value=text; out.hidden=false; stat.textContent="";
+    function ok(){ stat.textContent=t("moveCopied"); }
+    function ng(){ stat.textContent=t("moveCopyFail"); try{ out.focus(); out.select(); }catch(e){} }
+    function old(){
+      var r=false;
+      try{ out.focus(); out.select(); out.setSelectionRange(0, text.length); r=document.execCommand("copy"); }catch(e){}
+      if(r) ok(); else ng();
+    }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok, old); return; } }catch(e){}
+    old();
+  }
+  function loadRecord(){
+    var st=moveDecode(el("move-in").value), msg=el("move-msg");
+    msg.textContent="";
+    if(!st){ msg.textContent=t("moveBad"); return; }
+    askBox(t("moveConfirm").replace("{a}", state.level).replace("{b}", st.level), function(yes){
+      if(!yes) return;
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }
+      catch(e){ msg.textContent=t("saveFail"); return; }   // 保存できないときは いまの 記録の まま
+      state=st; reviewMode=false; current=null; pendingRound=null; sumData=null;
+      openCats={}; openQs={};
+      el("move-in").value=""; renderHome();
+      msg.textContent=t("moveDone");
+    });
+  }
+
+  /* ---- がめんの いろ（あかるい=はじめ / くらい / たんまつに あわせる・2026-12-23）---- */
+  var THEME_KEY=STORAGE_KEY.replace(".save.v1", ".theme.v1"), THEMES=["light","dark","auto"], THEME_NAMES={ light:"themeLight", dark:"themeDark", auto:"themeAuto" };
+  var themeMode="light", darkMq=window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var LIGHT_META=(document.querySelector('meta[name="theme-color"]')||{}).content;
+  function loadTheme(){ try{ var v=localStorage.getItem(THEME_KEY); if(THEMES.indexOf(v)>=0) themeMode=v; }catch(e){} }
+  function applyTheme(){
+    var dark=themeMode==="dark" || (themeMode==="auto" && !!darkMq && darkMq.matches);
+    document.documentElement.setAttribute("data-theme", dark?"dark":"light");
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", dark?"#141a1f":LIGHT_META);
+  }
+  function themeLabels(){
+    el("theme-btn").textContent=t("themeBtn")+": "+t(THEME_NAMES[themeMode]);
+    el("theme-title").textContent=t("themeBtn"); el("theme-close").textContent=t("close");
+    var box=el("theme-list"); box.innerHTML="";
+    THEMES.forEach(function(v){
+      var b=mkEl("button","lang-item"+(v===themeMode?" current":"")); b.type="button";
+      b.textContent=t(THEME_NAMES[v]); b.setAttribute("aria-pressed", v===themeMode?"true":"false");
+      b.addEventListener("click", function(){
+        WiseAudio&&WiseAudio.sfx("tap");
+        themeMode=v; try{ localStorage.setItem(THEME_KEY, v); }catch(e){ toast(t("saveFail")); }
+        applyTheme(); themeLabels(); el("theme-overlay").classList.remove("show");
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---- 文字の大きさ（ふつう / おおきい / もっと おおきい・1巻と同じ形・2026-12-23）：問題・こたえ・かいせつの 文字に --fs を かける ---- */
+  var FS_VALUES=[1,1.25,1.5], FS_NAMES=["fontNormal","fontLarge","fontXL"], fsIdx=0;
+  var FS_KEY=STORAGE_KEY.replace(".save.v1", ".fontscale.v1");
+  function loadFontScale(){ try{ var v=parseInt(localStorage.getItem(FS_KEY),10); if(v>=0 && v<FS_VALUES.length) fsIdx=v; }catch(e){} }
+  function applyFontScale(){ document.documentElement.style.setProperty("--fs", String(FS_VALUES[fsIdx])); applyFontLabel(); }
+  function applyFontLabel(){ var b=el("font-btn"); if(!b) return; var v=t("fontLabel")+": "+t(FS_NAMES[fsIdx]); b.setAttribute("aria-label", v); b.title=v; }
+  function cycleFontScale(){
+    fsIdx=(fsIdx+1)%FS_VALUES.length;
+    try{ localStorage.setItem(FS_KEY, String(fsIdx)); }catch(e){}
+    applyFontScale(); toast(t("fontLabel")+": "+t(FS_NAMES[fsIdx]));
+    refreshNextButton();   // 文字が かわると 解説の 長さも かわる
+  }
+
+  function applyExtraI18n(){
+    el("learn-btn").textContent=t("learnBtn");
+    el("learn-title").textContent=t("learnTitle");
+    el("learn-home").setAttribute("aria-label", t("homeLabel")); el("learn-home").title=t("homeLabel");
+    el("move-btn").textContent=t("moveBtn");
+    el("move-title").textContent=t("moveTitle"); el("move-help").textContent=t("moveHelp"); el("move-copy").textContent=t("moveCopy");
+    el("move-in-lbl").textContent=t("moveInLabel"); el("move-load").textContent=t("moveLoad"); el("move-close").textContent=t("close");
+    el("move-out").setAttribute("aria-label", t("moveCopy"));
+    el("move-status").textContent=""; el("move-msg").textContent="";
+    themeLabels();
+    applyFontLabel();
+    if(currentScreen==="learned") renderLearned();
+  }
 
   function buildBubbles(){
     var emojis=["💧","🧼","🍎","📚","🚿","🪥","☀️","🌱","✋","🍼"], box=el("bubbles");
@@ -1116,6 +1396,16 @@
   });
   el("sum-next").addEventListener("click", function(){ if(WiseAudio){ WiseAudio.unlock(); WiseAudio.sfx("tap"); } startQuiz(); });
   el("sum-home").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); sumData=null; reviewMode=false; state.cat=null; save(); renderHome(); show("home"); });
+  el("learn-btn").addEventListener("click", function(){ if(WiseAudio){ WiseAudio.unlock(); WiseAudio.sfx("tap"); } openCats={}; openQs={}; renderLearned(); show("learned"); });
+  el("learn-home").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); renderHome(); show("home"); });
+  el("move-btn").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); openMove(); });
+  el("move-copy").addEventListener("click", copyRecord);
+  el("move-load").addEventListener("click", loadRecord);
+  el("move-close").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); el("move-overlay").classList.remove("show"); });
+  el("theme-btn").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); el("theme-overlay").classList.add("show"); });
+  el("theme-close").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); el("theme-overlay").classList.remove("show"); });
+  if(darkMq){ if(darkMq.addEventListener) darkMq.addEventListener("change", applyTheme); else if(darkMq.addListener) darkMq.addListener(applyTheme); }
+  el("font-btn").addEventListener("click", function(e){ e.stopPropagation(); WiseAudio&&WiseAudio.sfx("tap"); cycleFontScale(); });
   el("reset-btn").addEventListener("click", resetProgress);
   el("guide-btn").addEventListener("click", function(){ WiseAudio&&WiseAudio.sfx("tap"); openGuide(false); });
   nextBtn.addEventListener("click", function(){ if(nextBtn.disabled) return; WiseAudio&&WiseAudio.sfx("tap"); earnThenAdvance(); });
@@ -1135,7 +1425,7 @@
   window.addEventListener("keydown", firstGesture);
 
   /* ---- boot ---- */
-  buildBubbles(); refreshMuteIcon(); load();
+  buildBubbles(); refreshMuteIcon(); load(); loadTheme(); applyTheme(); loadFontScale(); applyFontScale();
   lang=pickInitialLang();
   setLang(lang);   // questionsを読み込み→applyI18n→renderHome
   if(guideDone()) autoStartBgm();  // タイトルで自動BGM（許可されていれば即時／不可なら最初の操作で）
