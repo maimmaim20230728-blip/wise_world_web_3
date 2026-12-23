@@ -530,9 +530,29 @@
     loadLang(code, function(){
       QUESTIONS=questionsFor(code);
       if(QUESTIONS.length===0 && code!=="en"){ QUESTIONS=questionsFor("en"); }
+      refreshOpenQuestion();
       applyI18n();
       renderHome();
     });
+  }
+  // クイズ中・解説中に ことばを かえたとき、いまの もんだいを 新しい ことばの 同じ id に さしかえて 描きなおす（1巻・2巻と同じ）
+  function refreshOpenQuestion(){
+    if(!current || (currentScreen!=="quiz" && currentScreen!=="result")) return;
+    var q=QUESTIONS.filter(function(x){ return x.id===current.id; })[0];
+    if(!q) return;
+    current=q;
+    setRich(el("q-topic"), q.topic||"");
+    setRich(el("q-text"), q.question);
+    el("q-text").setAttribute("aria-label", plain(q.question));
+    document.querySelectorAll("#q-choices .choice").forEach(function(b){
+      var mark=b.querySelector(".mark"), txt=q.choices[parseInt(b.getAttribute("data-orig"),10)]||"";
+      b.innerHTML=""; if(mark) b.appendChild(mark);
+      if(lang==="ja"){ b.insertAdjacentHTML("beforeend", txt); } else { b.appendChild(document.createTextNode(txt)); }
+      b.setAttribute("aria-label", (mark?mark.textContent+". ":"")+plain(txt));
+    });
+    if(currentScreen!=="result") return;
+    setRich(el("expl-q"), q.question);
+    setRich(el("expl-body"), q.explanation);
   }
   function applyI18n(){
     el("t-tagline").textContent=t("tagline");
